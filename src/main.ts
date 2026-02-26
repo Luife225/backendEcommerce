@@ -6,6 +6,8 @@ async function bootstrap() {
   const logger = new Logger('Bootstrap');
   const app = await NestFactory.create(AppModule);
 
+  app.setGlobalPrefix('api/v1');
+
   app.enableCors({
     origin: 'http://localhost:3000',
   });
