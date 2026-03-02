@@ -25,6 +25,9 @@ export class Product {
     @Column('int')
     stock: number;
 
+    @Column('text', { array: true, default: [] })
+    images: string[];
+
     @CreateDateColumn()
     createdAt: Date;
 
