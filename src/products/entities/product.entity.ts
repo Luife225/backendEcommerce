@@ -25,6 +25,9 @@ export class Product {
     @Column('int')
     stock: number;
 
+    @Column({ default: 'General' })
+    category: string;
+
     @Column('text', { array: true, default: [] })
     images: string[];
 

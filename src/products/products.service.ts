@@ -4,6 +4,8 @@ import { Repository } from 'typeorm';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { Product } from './entities/product.entity';
+import * as fs from 'fs';
+import { join } from 'path';
 
 @Injectable()
 export class ProductsService {
@@ -56,6 +58,20 @@ export class ProductsService {
 
   async remove(id: string): Promise<void> {
     const product = await this.findOne(id);
+
+    // Borrar archivos físicos
+    if (product.images && product.images.length > 0) {
+      product.images.forEach((imageUrl) => {
+        const fileName = imageUrl.split('/').pop();
+        if (fileName) {
+          const filePath = join(process.cwd(), 'static', 'products', fileName);
+          if (fs.existsSync(filePath)) {
+            fs.unlinkSync(filePath);
+          }
+        }
+      });
+    }
+
     await this.productRepository.remove(product);
   }
 }

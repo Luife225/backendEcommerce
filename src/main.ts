@@ -10,7 +10,7 @@ async function bootstrap() {
 
   app.setGlobalPrefix('api/v1');
 
-  app.useStaticAssets(join(__dirname, '..', 'static'), {
+  app.useStaticAssets(join(process.cwd(), 'static'), {
     prefix: '/static',
   });
 
