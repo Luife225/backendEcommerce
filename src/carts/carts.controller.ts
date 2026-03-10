@@ -1,6 +1,7 @@
-import { Controller, Get, Post, Body, Param, Delete, UseGuards, Req } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Delete, UseGuards, Req, Patch } from '@nestjs/common';
 import { CartsService } from './carts.service';
 import { AddToCartDto } from './dto/add-to-cart.dto';
+import { UpdateCartDto } from './dto/update-cart.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 @Controller('carts')
@@ -17,6 +18,7 @@ export class CartsController {
   getCart(@Req() req: any) {
     return this.cartsService.getCart(req.user);
   }
+
 
   @Delete(':id')
   remove(@Req() req: any, @Param('id') id: string) {

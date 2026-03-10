@@ -4,6 +4,7 @@ import { Repository } from 'typeorm';
 import { CartItem } from './entities/cart.entity';
 import { Product } from '../products/entities/product.entity';
 import { AddToCartDto } from './dto/add-to-cart.dto';
+import { UpdateCartDto } from './dto/update-cart.dto';
 import { User } from '../users/entities/user.entity';
 
 @Injectable()
@@ -30,18 +31,16 @@ export class CartsService {
         where: { userId, productId },
       });
 
-      const currentQuantity = cartItem ? cartItem.quantity : 0;
-      const newQuantity = currentQuantity + quantity;
-
-      // Validación de stock
-      if (newQuantity > product.stock) {
+      // Validación de stock (la cantidad ya viene calculada del frontend)
+      if (quantity > product.stock) {
         throw new BadRequestException(
           `Insufficient stock. Available: ${product.stock}`,
         );
       }
 
       if (cartItem) {
-        cartItem.quantity = newQuantity;
+        // Ahora asignamos la cantidad absoluta que viene del DTO
+        cartItem.quantity = quantity;
       } else {
         cartItem = this.cartRepository.create({
           userId,
