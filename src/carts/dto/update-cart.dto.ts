@@ -1,4 +1,10 @@
-import { PartialType } from '@nestjs/mapped-types';
-import { CreateCartDto } from './create-cart.dto';
+import { IsInt, IsPositive, IsUUID } from 'class-validator';
 
-export class UpdateCartDto extends PartialType(CreateCartDto) {}
+export class UpdateCartDto {
+    @IsUUID()
+    productId: string;
+
+    @IsInt()
+    @IsPositive()
+    quantity: number;
+}
