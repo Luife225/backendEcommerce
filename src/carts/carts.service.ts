@@ -1,26 +1,74 @@
-import { Injectable } from '@nestjs/common';
-import { CreateCartDto } from './dto/create-cart.dto';
-import { UpdateCartDto } from './dto/update-cart.dto';
+import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { CartItem } from './entities/cart.entity';
+import { Product } from '../products/entities/product.entity';
+import { AddToCartDto } from './dto/add-to-cart.dto';
+import { User } from '../users/entities/user.entity';
 
 @Injectable()
 export class CartsService {
-  create(createCartDto: CreateCartDto) {
-    return 'This action adds a new cart';
+  constructor(
+    @InjectRepository(CartItem)
+    private readonly cartRepository: Repository<CartItem>,
+    @InjectRepository(Product)
+    private readonly productRepository: Repository<Product>,
+  ) { }
+
+  async addToCart(user: any, addToCartDto: AddToCartDto) {
+    try {
+      const { productId, quantity } = addToCartDto;
+      const userId = user.id || user.sub;
+
+      const product = await this.productRepository.findOneBy({ id: productId });
+      if (!product) {
+        throw new NotFoundException('Product not found');
+      }
+
+      // Buscar si ya existe el item en el carrito
+      let cartItem = await this.cartRepository.findOne({
+        where: { userId, productId },
+      });
+
+      const currentQuantity = cartItem ? cartItem.quantity : 0;
+      const newQuantity = currentQuantity + quantity;
+
+      // Validación de stock
+      if (newQuantity > product.stock) {
+        throw new BadRequestException(
+          `Insufficient stock. Available: ${product.stock}`,
+        );
+      }
+
+      if (cartItem) {
+        cartItem.quantity = newQuantity;
+      } else {
+        cartItem = this.cartRepository.create({
+          userId,
+          product,
+          quantity,
+        });
+      }
+
+      return await this.cartRepository.save(cartItem);
+    } catch (error) {
+      console.error('Error adding to cart:', error);
+      throw error;
+    }
   }
 
-  findAll() {
-    return `This action returns all carts`;
+  async getCart(user: User) {
+    return this.cartRepository.find({
+      where: { userId: user.id },
+      relations: ['product'],
+    });
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} cart`;
-  }
-
-  update(id: number, updateCartDto: UpdateCartDto) {
-    return `This action updates a #${id} cart`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} cart`;
+  async remove(id: string, user: User) {
+    const cartItem = await this.cartRepository.findOneBy({ id, userId: user.id });
+    if (!cartItem) {
+      throw new NotFoundException('Cart item not found');
+    }
+    return this.cartRepository.remove(cartItem);
   }
 }

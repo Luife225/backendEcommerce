@@ -6,7 +6,7 @@ import {
     UpdateDateColumn,
     OneToMany,
 } from 'typeorm';
-import { Cart } from '../../carts/entities/cart.entity';
+import { CartItem } from '../../carts/entities/cart.entity';
 
 @Entity()
 export class Product {
@@ -37,6 +37,6 @@ export class Product {
     @UpdateDateColumn()
     updatedAt: Date;
 
-    @OneToMany(() => Cart, (cart) => cart.product)
-    cartItems: Cart[];
+    @OneToMany(() => CartItem, (cart) => cart.product)
+    cartItems: CartItem[];
 }

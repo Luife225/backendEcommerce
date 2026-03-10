@@ -10,7 +10,7 @@ import { User } from '../../users/entities/user.entity';
 import { Product } from '../../products/entities/product.entity';
 
 @Entity()
-export class Cart {
+export class CartItem {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 

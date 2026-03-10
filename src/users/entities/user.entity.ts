@@ -9,7 +9,7 @@ import {
 import { UserRole } from '../../common/enums/user-role.enum';
 import { UserStatus } from '../../common/enums/user-status.enum';
 import { Order } from '../../orders/entities/order.entity';
-import { Cart } from '../../carts/entities/cart.entity';
+import { CartItem } from '../../carts/entities/cart.entity';
 
 @Entity()
 export class User {
@@ -37,6 +37,6 @@ export class User {
     @OneToMany(() => Order, (order) => order.user)
     orders: Order[];
 
-    @OneToMany(() => Cart, (cart) => cart.user)
-    cartItems: Cart[];
+    @OneToMany(() => CartItem, (cart) => cart.user)
+    cartItems: CartItem[];
 }
